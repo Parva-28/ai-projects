@@ -1,8 +1,11 @@
 import json
+from datetime import date
 
 import pytest
 
 import internship_agent as agent
+
+TODAY = date(2026, 12, 11)
 
 
 @pytest.fixture(autouse=True)
@@ -12,8 +15,48 @@ def temp_csv(tmp_path, monkeypatch):
     return path
 
 
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch):
+    monkeypatch.setattr(agent, "today", lambda: TODAY)
+
+
 ROW = {"company": "Example Labs", "role": "ML Intern", "last_date": "31 January 2027",
        "link": "https://example.com/jobs/1"}
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("31 January 2026", date(2026, 1, 31)),
+    ("December 15, 2026", date(2026, 12, 15)),
+    ("15th Dec, 2026", date(2026, 12, 15)),
+    ("2026-12-15", date(2026, 12, 15)),
+    ("Rolling basis", None),
+])
+def test_parse_last_date_reads_common_written_dates(text, expected):
+    assert agent.parse_last_date(text) == expected
+
+
+def test_save_internship_refuses_a_deadline_that_has_passed(temp_csv):
+    result = agent.save_internship(**{**ROW, "last_date": "31 January 2026"})
+
+    assert result.startswith("ERROR") and "has passed" in result
+    assert not temp_csv.exists()
+
+
+def test_save_internship_keeps_today_and_dates_it_cannot_read(temp_csv):
+    assert agent.save_internship(**{**ROW, "last_date": "11 December 2026"}).startswith("saved")
+    assert agent.save_internship(**{**ROW, "role": "Other", "last_date": "Rolling basis"}).startswith("saved")
+
+
+def test_the_model_is_told_todays_date(make_reply):
+    seen = []
+
+    def scripted_chat(messages, tools):
+        seen.append(messages[0]["content"])
+        return make_reply(content="done")
+
+    agent.run_agent("x", chat_fn=scripted_chat)
+
+    assert "11 December 2026" in seen[0]
 
 
 def test_save_internship_writes_the_header_once_and_skips_duplicates(temp_csv):

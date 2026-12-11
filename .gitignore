@@ -13,3 +13,6 @@ requests/
 # Generated map: it stores your local absolute path. Rebuild with
 #   python project1_codemap/codemap.py build <path/to/repo>
 project1_codemap/codemap.json
+
+# Internships the agent saved: your own search results, rebuilt each run of internship_agent.py
+project2_agent/internships.csv

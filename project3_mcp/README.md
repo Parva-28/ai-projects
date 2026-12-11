@@ -29,5 +29,10 @@ The guide's **Part C** shows a `.vscode/mcp.json` that points VS Code + Copilot 
 
 ## My notes
 
-- Repo tried:
-- Top 3 it picked, and whether I agree:
+- Repo tried: `psf/requests`, no GitHub token (model `gemini-3.5-flash-lite`, 11 Dec 2026). The model called
+  `list_issues` once, then `get_issue` on three issues before answering.
+- Top 3 it picked, and whether I agree: all three are real, open issues (checked on GitHub):
+  1. #7652, `files=` with a `NamedTemporaryFile` raises TypeError on Python 3.12+ (a regression in 2.34)
+  2. #7651, `parse_dict_header` doesn't strip spaces around `=`, breaking digest auth
+  3. #7658, SIGSEGV under concurrent use with `verify=True` on 2.34.2
+  Whether I agree:

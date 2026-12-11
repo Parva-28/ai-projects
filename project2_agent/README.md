@@ -31,5 +31,17 @@ Change the system prompt to look for jobs, hackathons or scholarships instead.
 
 ## My notes
 
-- Search goal used:
-- What it saved, and which dates were right:
+- Search goal used: "AI/ML internships for students in India" (model `gemini-3.5-flash-lite`, 11 Dec 2026)
+- What it saved, and which dates were right: it used all 15 steps (11 searches, 2 page reads) without
+  calling `finish`, and saved 2 rows, both from news articles rather than the companies' own pages:
+  - Google / EduSkills / AICTE "Google AI & ML Virtual Internship 2026", last date 31 January 2026.
+    That date had already passed: the agent isn't told today's date, so it can't tell an old deadline from a new one.
+  - MeitY BHASHINI Division internships, last date 15 December 2026, from an India Today article.
+    Still to check on the official page.
+- Fix: the agent is now told today's date, and `save_internship` refuses a last date it can read that
+  has already passed (dates it can't read, like "rolling", are still saved).
+- Second run (same goal, from an empty list): it finished by itself after 14 steps and saved 3 internships
+  from jobsii.com, each with a last date that appears on its page and is today or later:
+  Zenith "Artificial Intelligence (AI)", 11 December 2026 (closes today); Pregrad "Artificial
+  Intelligence (AI)", 20 Dec 2026; AllHome "AI Engineering", 09 Jan 2027 (Mumbai, in office).
+  jobsii.com is a job listing site, so check each one on the company's own page before applying.
