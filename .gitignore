@@ -1,0 +1,15 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Practice repo cloned for Projects 1 and 4 (git clone --depth 1 https://github.com/psf/requests)
+requests/
+
+# Generated map: it stores your local absolute path. Rebuild with
+#   python project1_codemap/codemap.py build <path/to/repo>
+project1_codemap/codemap.json
