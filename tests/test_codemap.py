@@ -90,6 +90,24 @@ def test_long_files_fall_back_to_their_start_when_nothing_matches():
     assert codemap.relevant_code(source, "zebra giraffe", budget=3000) == source[:3000]
 
 
+def test_a_long_question_word_matches_its_short_form_in_code():
+    terms = {codemap.stem(w) for w in codemap.split_words("What happens to the Authorization header?")}
+
+    assert codemap.relevance(terms, "rebuild_auth", "pass") > codemap.relevance(terms, "rebuild_proxies", "pass")
+    assert not codemap.same_word("auth", "aut")  # too short to count as a prefix
+
+
+def test_a_matching_function_that_does_not_fit_is_cut_not_dropped():
+    big = "def encode_files(data):\n" + "    x = 'encode encode encode'\n" * 60
+    small = 'def encode_params(data):\n    """Encode the params."""\n' + "    y = 1\n" * 40
+    source = '"""Module."""\n\n' + small + "\n" + big + "".join(f"def pad_{n}():\n    pass\n" for n in range(200))
+
+    code = codemap.relevant_code(source, "How are params encoded?", budget=2200)
+
+    assert "def encode_files" in code and "def encode_params" in code
+    assert codemap.CUT_MARK in code
+
+
 def test_short_files_are_sent_whole():
     assert codemap.relevant_code("x = 1\n", "anything") == "x = 1\n"
 

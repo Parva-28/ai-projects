@@ -42,6 +42,8 @@ MAX_CHARS_PER_FILE = 8000 # code sent to the model per file
 HEADER_CHARS = 1200       # a file's opening (docstring, imports) always goes first
 NAME_MATCH_WEIGHT = 3     # a question word in a function's name counts more than one in its body
 BODY_MATCH_CAP = 5        # stops one long function winning just by repeating a word
+MIN_PART_CHARS = 400      # a function that doesn't fit is cut to what's left, if at least this much
+CUT_MARK = "    # ... (rest of this function not shown)\n"
 BM25_K1, BM25_B = 1.2, 0.75
 
 STOPWORDS = {
@@ -320,11 +322,21 @@ def function_spans(source: str) -> list[tuple[int, int, str]]:
     return [s for s in spans if not any(o != s and o[0] <= s[0] and s[1] <= o[1] for o in spans)]
 
 
+def same_word(term: str, word: str) -> bool:
+    """Equal, or one is a prefix of the other, so 'authorization' meets the 'auth' in rebuild_auth."""
+    short, long = sorted((term, word), key=len)
+    return len(short) >= MIN_STEM and long.startswith(short)
+
+
 def relevance(question_terms: set[str], name: str, body: str) -> int:
     name_terms = {stem(w) for w in split_words(name)}
     body_terms = Counter(stem(w) for w in split_words(body))
-    return sum(NAME_MATCH_WEIGHT * (term in name_terms) + min(body_terms[term], BODY_MATCH_CAP)
-               for term in question_terms)
+    score = 0
+    for term in question_terms:
+        in_name = any(same_word(term, word) for word in name_terms)
+        body_hits = sum(n for word, n in body_terms.items() if same_word(term, word))
+        score += NAME_MATCH_WEIGHT * in_name + min(body_hits, BODY_MATCH_CAP)
+    return score
 
 
 def relevant_code(source: str, question: str, budget: int = MAX_CHARS_PER_FILE) -> str:
@@ -361,8 +373,11 @@ def relevant_code(source: str, question: str, budget: int = MAX_CHARS_PER_FILE) 
         if len(body) <= remaining:
             chosen.append((first, last, body))
             remaining -= len(body)
-        elif not chosen:  # the best match alone is too long: send as much of it as fits
-            chosen.append((first, last, body[:remaining]))
+        elif remaining >= MIN_PART_CHARS:
+            # too long for what's left: send its start (signature, docstring) rather than drop it
+            cut = body[:remaining]
+            cut = cut[: cut.rfind("\n") + 1] or cut  # end on a whole line when there is one
+            chosen.append((first, first + cut.count("\n") - 1, cut + CUT_MARK))
             break
     parts = [header]
     for first, last, body in sorted(chosen):

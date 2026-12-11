@@ -10,7 +10,9 @@ Reads every `.py` file in a repo, links files by their imports (files are nodes,
 4. **Retrieve:** ranks files with BM25 keyword scoring over each file's path, names and docstrings, then adds files the top two import or are imported by.
 5. **Ask:** sends those files to the model and asks it to answer from them only, naming the file and function.
    Long files are cut down to their opening plus the functions that best match the question (up to 8,000
-   characters each), so a function deep inside a big file still reaches the model.
+   characters each), so a function deep inside a big file still reaches the model. A question word matches a
+   code word it starts or is the start of ("authorization" finds `rebuild_auth`), and a matching function that
+   doesn't fully fit is sent cut short, marked as cut, rather than left out.
 
 ## Run (from the `ai-projects` folder)
 

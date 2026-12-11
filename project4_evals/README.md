@@ -31,8 +31,12 @@ Results are saved to `retrieval_results.csv` and `answer_results.csv`. The answe
 ## My scores
 
 - Retrieval (first run, `requests` at commit 76dfda3): 17/20 plain, 20/20 graph
-- Answers (first run, model `gemini-3.5-flash-lite`): 19/20. The one miss is Q01: retrieval found
-  `sessions.py`, but `rebuild_auth` and `should_strip_auth` were not among the functions sent, because
-  "Authorization" in the question doesn't match "auth" in their names. The model then said the files
-  didn't contain the answer, which is the honest reply. Full answers are in `answer_results.csv`.
+- Answers (model `gemini-3.5-flash-lite`): 19/20 on the first run, 20/20 now. Full answers from the
+  latest run are in `answer_results.csv`.
+  - First run: missed Q01. `rebuild_auth` wasn't sent, because "Authorization" in the question didn't
+    match "auth" in its name. Fixed by letting a word match one it starts or is the start of.
+  - Second run: Q01 passed, Q03 failed (19/20). `_encode_params` never fit in what was left of the
+    `models.py` allowance after two bigger matching functions. Fixed by sending the start of a function
+    that doesn't fit, marked as cut, instead of skipping it.
+  - Third run: 20/20.
 - Missed questions and why: plain keyword search missed Q5 (file size of an upload), Q8 (choosing a transport adapter) and Q12 (`no_proxy`). In each case the question's words matched a neighbouring file best (`adapters.py` instead of `sessions.py`, for example), and the map pulled the right file in as a neighbour.

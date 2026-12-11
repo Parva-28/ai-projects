@@ -71,11 +71,14 @@ python -m pytest tests
 Fill these in with your own runs; don't copy anyone else's numbers.
 
 - Retrieval: 17/20 plain keyword, 20/20 with the graph (first run, `requests` at commit 76dfda3, 11 Dec 2026)
-- Answers: 19/20 (model `gemini-3.5-flash-lite`, 11 Dec 2026)
-- Questions it still misses, and why: Q01 (what happens to the Authorization header on a cross-host
-  redirect). `sessions.py` was retrieved, but `rebuild_auth` and `should_strip_auth` were not among the
-  functions sent: the question says "Authorization" while the code says "auth", so they got no name-match
-  bonus, and longer functions (`request`, `send`) used up the file's 8,000-character allowance.
-- Changes I tried, and how the score moved: sending the functions that match the question instead of
-  each file's first 6,000 characters fixed the redirect answer in Project 1 (that change came before this
-  first answer run, so there is no "before" score for it).
+- Answers: 20/20 (model `gemini-3.5-flash-lite`, 11 Dec 2026), up from 19/20 on the first run
+- Questions it still misses, and why: none on the latest run. Q03 was unreliable before the last change
+  (it passed 2 of 4 tries), so one perfect run is a good sign, not a guarantee.
+- Changes I tried, and how the score moved:
+  1. Sending the functions that match the question instead of each file's first 6,000 characters. This
+     fixed the redirect answer in Project 1 and came before the first answer run: 19/20, missing Q01.
+  2. Letting a question word match a code word it starts or is the start of ("authorization" and
+     `rebuild_auth`). Q01 passed, but Q03 failed: still 19/20. Q03 had failed 2 of 3 extra tries even
+     before this change, because `_encode_params` never fit in `models.py`'s allowance.
+  3. Sending the start of a matching function that doesn't fit, marked as cut, instead of skipping it.
+     `_encode_params` now reaches the AI; Q03 passed 3 of 3 extra tries and the full run scored 20/20.
