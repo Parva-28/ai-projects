@@ -71,6 +71,11 @@ python -m pytest tests
 Fill these in with your own runs; don't copy anyone else's numbers.
 
 - Retrieval: 17/20 plain keyword, 20/20 with the graph (first run, `requests` at commit 76dfda3, 11 Dec 2026)
-- Answers: __/20
-- Questions it still misses, and why:
-- Changes I tried, and how the score moved:
+- Answers: 19/20 (model `gemini-3.5-flash-lite`, 11 Dec 2026)
+- Questions it still misses, and why: Q01 (what happens to the Authorization header on a cross-host
+  redirect). `sessions.py` was retrieved, but `rebuild_auth` and `should_strip_auth` were not among the
+  functions sent: the question says "Authorization" while the code says "auth", so they got no name-match
+  bonus, and longer functions (`request`, `send`) used up the file's 8,000-character allowance.
+- Changes I tried, and how the score moved: sending the functions that match the question instead of
+  each file's first 6,000 characters fixed the redirect answer in Project 1 (that change came before this
+  first answer run, so there is no "before" score for it).
