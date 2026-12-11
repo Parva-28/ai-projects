@@ -38,7 +38,10 @@ GRAPH_SEEDS = 2           # how many of those to expand through the import map
 GRAPH_EXTRA = 3           # most neighbour files the map may add
 PATH_WEIGHT = 3           # a word in the file's path counts this many times
 DOC_CHARS = 1000          # docstring text kept per file
-MAX_CHARS_PER_FILE = 6000 # code sent to the model per file
+MAX_CHARS_PER_FILE = 8000 # code sent to the model per file
+HEADER_CHARS = 1200       # a file's opening (docstring, imports) always goes first
+NAME_MATCH_WEIGHT = 3     # a question word in a function's name counts more than one in its body
+BODY_MATCH_CAP = 5        # stops one long function winning just by repeating a word
 BM25_K1, BM25_B = 1.2, 0.75
 
 STOPWORDS = {
@@ -302,15 +305,81 @@ def retrieve(question: str, use_graph: bool = True, data: dict[str, Any] | None 
     return picked + neighbours[:GRAPH_EXTRA]
 
 
-def build_context(picked: list[str], data: dict[str, Any]) -> str:
+def function_spans(source: str) -> list[tuple[int, int, str]]:
+    """(first line, last line, name) of every function, including methods, numbered from 1."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+    spans = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
+            spans.append((first, node.end_lineno or node.lineno, node.name))
+    # keep only outermost functions, so a nested helper isn't sent twice
+    return [s for s in spans if not any(o != s and o[0] <= s[0] and s[1] <= o[1] for o in spans)]
+
+
+def relevance(question_terms: set[str], name: str, body: str) -> int:
+    name_terms = {stem(w) for w in split_words(name)}
+    body_terms = Counter(stem(w) for w in split_words(body))
+    return sum(NAME_MATCH_WEIGHT * (term in name_terms) + min(body_terms[term], BODY_MATCH_CAP)
+               for term in question_terms)
+
+
+def relevant_code(source: str, question: str, budget: int = MAX_CHARS_PER_FILE) -> str:
+    """The file's opening plus the functions that best match the question, in file order.
+
+    Long files are cut down this way instead of keeping only their first `budget`
+    characters, which can leave out exactly the function the question is about.
+    """
+    if len(source) <= budget:
+        return source
+    lines = source.splitlines(keepends=True)
+    header_lines, size = 0, 0
+    while header_lines < len(lines) and size + len(lines[header_lines]) <= HEADER_CHARS:
+        size += len(lines[header_lines])
+        header_lines += 1
+    header = "".join(lines[:header_lines])
+
+    terms = {stem(w) for w in split_words(question)}
+    scored = []
+    for first, last, name in function_spans(source):
+        first = max(first, header_lines + 1)  # don't repeat lines the header already shows
+        if first > last:
+            continue
+        body = "".join(lines[first - 1:last])
+        score = relevance(terms, name, body)
+        if score:
+            scored.append((score, first, last, body))
+    if not scored:
+        return source[:budget]  # nothing matches: the start of the file is the best guess
+
+    remaining = budget - len(header)
+    chosen = []
+    for score, first, last, body in sorted(scored, key=lambda item: -item[0]):
+        if len(body) <= remaining:
+            chosen.append((first, last, body))
+            remaining -= len(body)
+        elif not chosen:  # the best match alone is too long: send as much of it as fits
+            chosen.append((first, last, body[:remaining]))
+            break
+    parts = [header]
+    for first, last, body in sorted(chosen):
+        parts.append(f"\n# ... (lines {first}-{last})\n{body}")
+    return "".join(parts)
+
+
+def build_context(picked: list[str], data: dict[str, Any], question: str) -> str:
     root = Path(data["root"])
     blocks = []
     for rel in picked:
         imports = sorted(imported for importer, imported in data["edges"] if importer == rel)
         try:
-            code = (root / rel).read_text(encoding="utf-8-sig", errors="replace")[:MAX_CHARS_PER_FILE]
+            source = (root / rel).read_text(encoding="utf-8-sig", errors="replace")
         except OSError as exc:
             raise CodeMapError(f"Could not read {rel} ({exc}). If the repo moved or changed, rebuild the map.") from exc
+        code = relevant_code(source, question)
         blocks.append(f"=== FILE {rel} (imports: {', '.join(imports) or 'none'}) ===\n{code}")
     return "\n\n".join(blocks)
 
@@ -324,9 +393,10 @@ def ask(question: str, use_graph: bool = True) -> tuple[list[str], str]:
     if not picked:
         return picked, "No file in the map matches the words in this question. Try rewording it."
     prompt = (
-        "Answer the question using only the files below. Name the file and the function or "
-        "class your answer comes from. If the files do not contain the answer, say so.\n\n"
-        f"Question: {question}\n\n{build_context(picked, data)}"
+        "Answer the question using only the files below. Long files show only the parts that "
+        "match the question; '# ... (lines a-b)' marks where each part sits. Name the file and "
+        "the function or class your answer comes from. If the files do not contain the answer, say so.\n\n"
+        f"Question: {question}\n\n{build_context(picked, data, question)}"
     )
     return picked, ask_model(prompt, system=SYSTEM_PROMPT)
 

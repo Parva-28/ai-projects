@@ -63,7 +63,35 @@ def test_asking_after_the_repo_moved_explains_how_to_fix_it(shop_map):
     moved = {**shop_map, "root": shop_map["root"] + "_moved"}
 
     with pytest.raises(codemap.CodeMapError, match="rebuild the map"):
-        codemap.build_context(["pricing.py"], moved)
+        codemap.build_context(["pricing.py"], moved, "discounts")
+
+
+def long_module():
+    filler = "".join(f"def helper_{n}():\n    return {n}  # padding padding padding\n\n" for n in range(150))
+    target = 'def resolve_redirects(response):\n    """Follow each redirect."""\n    return response\n'
+    return '"""A long module."""\nimport os\n\n' + filler + target
+
+
+def test_long_files_send_the_function_the_question_is_about():
+    source = long_module()
+    assert source.index("def resolve_redirects") > 6000
+
+    code = codemap.relevant_code(source, "How are redirects followed?", budget=3000)
+
+    assert len(code) <= 3000 + 200  # budget plus the small "# ..." markers
+    assert code.startswith('"""A long module."""')
+    assert "def resolve_redirects" in code and "def helper_120" not in code
+    assert "# ... (lines" in code
+
+
+def test_long_files_fall_back_to_their_start_when_nothing_matches():
+    source = long_module()
+
+    assert codemap.relevant_code(source, "zebra giraffe", budget=3000) == source[:3000]
+
+
+def test_short_files_are_sent_whole():
+    assert codemap.relevant_code("x = 1\n", "anything") == "x = 1\n"
 
 
 def test_build_writes_the_map_and_the_image(shop_map, tmp_path):

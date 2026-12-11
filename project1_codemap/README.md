@@ -9,6 +9,8 @@ Reads every `.py` file in a repo, links files by their imports (files are nodes,
 3. **Draw:** saves the map as `codemap.png` (bigger dots = imported by more files).
 4. **Retrieve:** ranks files with BM25 keyword scoring over each file's path, names and docstrings, then adds files the top two import or are imported by.
 5. **Ask:** sends those files to the model and asks it to answer from them only, naming the file and function.
+   Long files are cut down to their opening plus the functions that best match the question (up to 8,000
+   characters each), so a function deep inside a big file still reaches the model.
 
 ## Run (from the `ai-projects` folder)
 
@@ -39,4 +41,7 @@ Run `build` on a Python repo you know and ask questions about it.
 ## My notes
 
 - Files picked for the redirects question (first run): plain `sessions.py, auth.py, status_codes.py`; with the map it adds `exceptions.py, models.py, api.py`
-- Answer quality:
+- Answer quality: at first only the first 6,000 characters of each file were sent, which cut off
+  `resolve_redirects` in `sessions.py`, so the AI said the files didn't hold the answer. After switching to
+  sending the functions that match the question, it explained `resolve_redirects`, `get_redirect_target`
+  and the `TooManyRedirects` limit correctly (model: gemini-3.5-flash-lite).
