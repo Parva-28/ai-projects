@@ -1,0 +1,22 @@
+[
+  {"question": "If a redirect sends me to a different host, what happens to my Authorization header?", "files": ["sessions.py"], "must_mention": ["should_strip_auth", "rebuild_auth"]},
+  {"question": "Which part decides that a redirected POST should turn into a GET?", "files": ["sessions.py"], "must_mention": ["rebuild_method"]},
+  {"question": "How is a dictionary of form fields turned into a URL-encoded body?", "files": ["models.py"], "must_mention": ["_encode_params"]},
+  {"question": "Where is the Content-Length header worked out for a request body?", "files": ["models.py"], "must_mention": ["prepare_content_length", "super_len"]},
+  {"question": "How does the library find out how big a file-like object I upload is?", "files": ["utils.py"], "must_mention": ["super_len"]},
+  {"question": "Which exception do I get if the server can't be reached before the connect timeout?", "files": ["exceptions.py"], "must_mention": ["ConnectTimeout"]},
+  {"question": "What error is raised after too many redirects in a row?", "files": ["exceptions.py", "sessions.py"], "must_mention": ["TooManyRedirects"]},
+  {"question": "How is the right transport adapter chosen for a URL?", "files": ["sessions.py"], "must_mention": ["get_adapter"]},
+  {"question": "Where is a urllib3 response turned into the library's own response object?", "files": ["adapters.py"], "must_mention": ["build_response"]},
+  {"question": "Where are the TLS certificate and client cert file settings checked before sending?", "files": ["adapters.py"], "must_mention": ["cert_verify"]},
+  {"question": "Where do proxy credentials get turned into a header?", "files": ["adapters.py", "auth.py"], "must_mention": ["proxy_headers", "HTTPProxyAuth"]},
+  {"question": "How does the library decide that a host should skip the proxy because of no_proxy?", "files": ["utils.py"], "must_mention": ["should_bypass_proxies"]},
+  {"question": "How is the body decoded to text when the server doesn't say which charset it used?", "files": ["models.py"], "must_mention": ["apparent_encoding"]},
+  {"question": "What happens when I parse a response as JSON but the body isn't valid JSON?", "files": ["models.py"], "must_mention": ["JSONDecodeError"]},
+  {"question": "How can I read a streamed response one line at a time?", "files": ["models.py"], "must_mention": ["iter_lines"]},
+  {"question": "Where is a plain dictionary of cookies turned into a cookie jar?", "files": ["cookies.py"], "must_mention": ["cookiejar_from_dict"]},
+  {"question": "How are a session's cookies and one request's cookies combined?", "files": ["cookies.py", "sessions.py"], "must_mention": ["merge_cookies"]},
+  {"question": "What headers, such as the User-Agent, does every new session start with?", "files": ["utils.py"], "must_mention": ["default_headers", "default_user_agent"]},
+  {"question": "How does the library read the Link header that APIs use for pagination?", "files": ["utils.py", "models.py"], "must_mention": ["parse_header_links"]},
+  {"question": "How does digest authentication build the hashed value it sends back to the server?", "files": ["auth.py"], "must_mention": ["build_digest_header"]}
+]

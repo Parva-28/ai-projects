@@ -1,0 +1,41 @@
+﻿mode,n,question,expected,retrieved,pass
+plain,1,"If a redirect sends me to a different host, what happens to my Authorization header?",sessions.py,sessions.py api.py cookies.py,True
+plain,2,Which part decides that a redirected POST should turn into a GET?,sessions.py,sessions.py _types.py api.py,True
+plain,3,How is a dictionary of form fields turned into a URL-encoded body?,models.py,models.py exceptions.py utils.py,True
+plain,4,Where is the Content-Length header worked out for a request body?,models.py,models.py exceptions.py utils.py,True
+plain,5,How does the library find out how big a file-like object I upload is?,utils.py,compat.py cookies.py exceptions.py,False
+plain,6,Which exception do I get if the server can't be reached before the connect timeout?,exceptions.py,exceptions.py _types.py cookies.py,True
+plain,7,What error is raised after too many redirects in a row?,exceptions.py or sessions.py,exceptions.py models.py sessions.py,True
+plain,8,How is the right transport adapter chosen for a URL?,sessions.py,adapters.py exceptions.py models.py,False
+plain,9,Where is a urllib3 response turned into the library's own response object?,adapters.py,adapters.py sessions.py __init__.py,True
+plain,10,Where are the TLS certificate and client cert file settings checked before sending?,adapters.py,adapters.py certs.py sessions.py,True
+plain,11,Where do proxy credentials get turned into a header?,adapters.py or auth.py,utils.py adapters.py sessions.py,True
+plain,12,How does the library decide that a host should skip the proxy because of no_proxy?,utils.py,sessions.py adapters.py _types.py,False
+plain,13,How is the body decoded to text when the server doesn't say which charset it used?,models.py,exceptions.py models.py utils.py,True
+plain,14,What happens when I parse a response as JSON but the body isn't valid JSON?,models.py,utils.py exceptions.py models.py,True
+plain,15,How can I read a streamed response one line at a time?,models.py,exceptions.py models.py _types.py,True
+plain,16,Where is a plain dictionary of cookies turned into a cookie jar?,cookies.py,cookies.py utils.py hooks.py,True
+plain,17,How are a session's cookies and one request's cookies combined?,cookies.py or sessions.py,sessions.py cookies.py models.py,True
+plain,18,"What headers, such as the User-Agent, does every new session start with?",utils.py,sessions.py utils.py _internal_utils.py,True
+plain,19,How does the library read the Link header that APIs use for pagination?,utils.py or models.py,_types.py utils.py __init__.py,True
+plain,20,How does digest authentication build the hashed value it sends back to the server?,auth.py,auth.py exceptions.py adapters.py,True
+graph,1,"If a redirect sends me to a different host, what happens to my Authorization header?",sessions.py,sessions.py api.py cookies.py models.py adapters.py exceptions.py,True
+graph,2,Which part decides that a redirected POST should turn into a GET?,sessions.py,sessions.py _types.py api.py utils.py adapters.py models.py,True
+graph,3,How is a dictionary of form fields turned into a URL-encoded body?,models.py,models.py exceptions.py utils.py adapters.py hooks.py cookies.py,True
+graph,4,Where is the Content-Length header worked out for a request body?,models.py,models.py exceptions.py utils.py api.py cookies.py adapters.py,True
+graph,5,How does the library find out how big a file-like object I upload is?,utils.py,compat.py cookies.py exceptions.py structures.py utils.py models.py,True
+graph,6,Which exception do I get if the server can't be reached before the connect timeout?,exceptions.py,exceptions.py _types.py cookies.py structures.py utils.py api.py,True
+graph,7,What error is raised after too many redirects in a row?,exceptions.py or sessions.py,exceptions.py models.py sessions.py auth.py status_codes.py cookies.py,True
+graph,8,How is the right transport adapter chosen for a URL?,sessions.py,adapters.py exceptions.py models.py sessions.py utils.py cookies.py,True
+graph,9,Where is a urllib3 response turned into the library's own response object?,adapters.py,adapters.py sessions.py __init__.py compat.py models.py auth.py,True
+graph,10,Where are the TLS certificate and client cert file settings checked before sending?,adapters.py,adapters.py certs.py sessions.py _types.py exceptions.py utils.py,True
+graph,11,Where do proxy credentials get turned into a header?,adapters.py or auth.py,utils.py adapters.py sessions.py _types.py cookies.py exceptions.py,True
+graph,12,How does the library decide that a host should skip the proxy because of no_proxy?,utils.py,sessions.py adapters.py _types.py cookies.py utils.py compat.py,True
+graph,13,How is the body decoded to text when the server doesn't say which charset it used?,models.py,exceptions.py models.py utils.py adapters.py compat.py sessions.py,True
+graph,14,What happens when I parse a response as JSON but the body isn't valid JSON?,models.py,utils.py exceptions.py models.py structures.py cookies.py sessions.py,True
+graph,15,How can I read a streamed response one line at a time?,models.py,exceptions.py models.py _types.py utils.py cookies.py sessions.py,True
+graph,16,Where is a plain dictionary of cookies turned into a cookie jar?,cookies.py,cookies.py utils.py hooks.py models.py structures.py sessions.py,True
+graph,17,How are a session's cookies and one request's cookies combined?,cookies.py or sessions.py,sessions.py cookies.py models.py utils.py api.py _types.py,True
+graph,18,"What headers, such as the User-Agent, does every new session start with?",utils.py,sessions.py utils.py _internal_utils.py adapters.py cookies.py models.py,True
+graph,19,How does the library read the Link header that APIs use for pagination?,utils.py or models.py,_types.py utils.py __init__.py compat.py cookies.py models.py,True
+graph,20,How does digest authentication build the hashed value it sends back to the server?,auth.py,auth.py exceptions.py adapters.py sessions.py utils.py cookies.py,True

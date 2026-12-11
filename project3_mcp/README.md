@@ -2,12 +2,13 @@
 
 Your own MCP server exposes two GitHub tools (`list_issues`, `get_issue`). A client starts the server, hands its tools to the model, and asks it to rank which open issues to fix first. The same server works in any MCP client (VS Code, Claude Desktop, Cursor).
 
-## Add
+## Files
 
-- `github_issues_server.py`: guide section **Part A: your MCP server** (needs no AI key)
-- `ask_issues.py`: guide section **Part B: connect the AI**
+- `github_issues_server.py` (Part A, needs no AI key): the MCP server. Its docstrings and type hints become the tool descriptions and input schemas the AI reads. It only accepts repos written as `owner/name`, and problems (bad repo, 404, rate limit) come back to the AI as readable tool errors.
+- `ask_issues.py` (Part B): starts the server, lists its tools, offers them to the model and passes each tool call through MCP.
 
 The `mcp` package installed here is version 2, where the server class is `MCPServer` (older tutorials call it `FastMCP`).
+MCP starts the server with only a few safe environment variables, so `ask_issues.py` passes `GITHUB_TOKEN` on explicitly when it is set.
 
 ## Run (from the `ai-projects` folder)
 

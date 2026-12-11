@@ -6,3 +6,4 @@ ddgs
 httpx
 beautifulsoup4
 mcp
+pytest
